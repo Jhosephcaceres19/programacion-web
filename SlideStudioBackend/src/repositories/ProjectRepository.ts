@@ -200,53 +200,47 @@ export class ProjectRepository {
         ],
       );
 
-      // Reemplazamos las diapositivas del proyecto.
+      const slideIds = project.slide.map((slide) => slide.id);
+
+      // Solo elimina diapositivas que ya no existen en el proyecto.
       await client.query(
-        `
-          DELETE FROM slides
-          WHERE project_id = $1
-        `,
-        [project.id],
+        `DELETE FROM slides
+         WHERE project_id = $1 AND NOT (id = ANY($2::uuid[]))`,
+        [project.id, slideIds],
       );
 
-      for (const slide of project.slide) {
+      // Una sola consulta por lote evita un viaje a Neon por cada diapositiva.
+      if (project.slide.length > 0) {
+        const values: unknown[] = [];
+        const rows = project.slide.map((slide, index) => {
+          const offset = index * 13;
+          values.push(
+            slide.id, project.id, slide.title, slide.content, slide.type,
+            slide.layout, slide.imageUrl ?? null, slide.author ?? null,
+            slide.topic ?? null, slide.date ?? null, slide.order,
+            slide.createdAt, slide.updatedAt,
+          );
+          return `(${Array.from({ length: 13 }, (_, column) => `$${offset + column + 1}`).join(', ')})`;
+        });
+
         await client.query(
-          `
-            INSERT INTO slides (
-              id,
-              project_id,
-              title,
-              content,
-              type,
-              layout,
-              image_url,
-              author,
-              topic,
-              slide_date,
-              slide_order,
-              created_at,
-              updated_at
-            )
-            VALUES (
-              $1, $2, $3, $4, $5, $6, $7,
-              $8, $9, $10, $11, $12, $13
-            )
-          `,
-          [
-            slide.id,
-            project.id,
-            slide.title,
-            slide.content,
-            slide.type,
-            slide.layout,
-            slide.imageUrl ?? null,
-            slide.author ?? null,
-            slide.topic ?? null,
-            slide.date ?? null,
-            slide.order,
-            slide.createdAt,
-            slide.updatedAt,
-          ],
+          `INSERT INTO slides (
+             id, project_id, title, content, type, layout, image_url,
+             author, topic, slide_date, slide_order, created_at, updated_at
+           ) VALUES ${rows.join(', ')}
+           ON CONFLICT (id) DO UPDATE SET
+             project_id = EXCLUDED.project_id,
+             title = EXCLUDED.title,
+             content = EXCLUDED.content,
+             type = EXCLUDED.type,
+             layout = EXCLUDED.layout,
+             image_url = EXCLUDED.image_url,
+             author = EXCLUDED.author,
+             topic = EXCLUDED.topic,
+             slide_date = EXCLUDED.slide_date,
+             slide_order = EXCLUDED.slide_order,
+             updated_at = EXCLUDED.updated_at`,
+          values,
         );
       }
 
