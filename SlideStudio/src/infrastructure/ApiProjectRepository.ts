@@ -114,6 +114,9 @@ async create(project: Project): Promise<Project> {
       ...options,
       headers: {
         'Content-Type': 'application/json',
+        ...(localStorage.getItem('slidestudio_auth_token')
+          ? { Authorization: `Bearer ${localStorage.getItem('slidestudio_auth_token')}` }
+          : {}),
         ...options.headers,
       },
     });

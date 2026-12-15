@@ -11,8 +11,10 @@ import EditorView from "./views/containers/EditorView";
 import PresentationView from "./views/containers/PresentationView";
 
 import { ApiProjectRepository } from "./infrastructure/ApiProjectRepository";
+import LoginView from "./views/containers/LoginView";
+import { createAccount, getAuthStatus, signIn, validateSession } from "./infrastructure/authClient";
 
-export default function App() {
+function AuthenticatedApp({ onLogout }: { onLogout: () => void }) {
   const repository = useMemo(() => new ApiProjectRepository(), []);
   const exporter = useMemo(() => new PresentationExporter(), []);
 
@@ -148,6 +150,7 @@ export default function App() {
         onStartPresentation={() => setIsPresentation(true)}
         onBack={() => setSelectedProjectId(null)}
         exporter={exporter}
+        onLogout={onLogout}
       />
     );
   }
@@ -177,6 +180,12 @@ export default function App() {
             className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-lg font-semibold"
           >
             + Nuevo proyecto
+          </button>
+          <button
+            onClick={onLogout}
+            className="bg-blue-600 rounded-lg border border-slate-600 px-4 py-3  text-white font-semibold hover:bg-slate-800"
+          >
+            Cerrar sesión
           </button>
         </div>
 
@@ -237,4 +246,66 @@ export default function App() {
       </section>
     </main>
   );
+}
+
+export default function App() {
+  const [token, setToken] = useState(() => localStorage.getItem('slidestudio_auth_token'));
+  const [ready, setReady] = useState(false);
+  const [needsSetup, setNeedsSetup] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const existingToken = localStorage.getItem('slidestudio_auth_token');
+        if (existingToken) {
+          try {
+            await validateSession(existingToken);
+            if (active) setToken(existingToken);
+            return;
+          } catch {
+            localStorage.removeItem('slidestudio_auth_token');
+          }
+        }
+        const status = await getAuthStatus();
+        if (active) setNeedsSetup(status.needsSetup);
+      } catch (err) {
+        if (active) setError(err instanceof Error ? err.message : 'No se pudo conectar con el servidor.');
+      } finally {
+        if (active) setReady(true);
+      }
+    })();
+    return () => { active = false; };
+  }, []);
+
+  async function handleAuth(email: string, password: string, mode: 'login' | 'register') {
+    setLoading(true);
+    setError(null);
+    try {
+      const session = mode === 'register'
+        ? await createAccount(email, password)
+        : await signIn(email, password);
+      localStorage.setItem('slidestudio_auth_token', session.token);
+      setToken(session.token);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo iniciar sesión.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem('slidestudio_auth_token');
+    setToken(null);
+    setError(null);
+  }
+
+  if (!ready) {
+    return <main className="min-h-screen flex items-center justify-center bg-slate-100 text-slate-600">Comprobando acceso…</main>;
+  }
+
+  if (token) return <AuthenticatedApp onLogout={logout} />;
+  return <LoginView needsSetup={needsSetup} onSubmit={handleAuth} error={error} loading={loading} />;
 }

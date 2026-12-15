@@ -12,6 +12,7 @@ interface EditorViewProps {
   onProjectChange: (project: Project) => void;
   onStartPresentation: () => void;
   onBack: () => void;
+  onLogout?: () => void;
   exporter: IExporter;
 }
 
@@ -20,6 +21,7 @@ export default function EditorView({
   onProjectChange,
   onStartPresentation,
   onBack,
+  onLogout,
   exporter,
 }: EditorViewProps) {
   const [selectedSlideId, setSelectedSlideId] = useState(
@@ -154,6 +156,11 @@ export default function EditorView({
         </div>
 
         <div className="flex flex-wrap gap-2">
+          {onLogout && (
+            <button onClick={onLogout} className="bg-blue-700 hover:bg-slate-600 px-3 py-2 rounded-lg text-sm">
+              Cerrar sesión
+            </button>
+          )}
           <button
             onClick={() => void exporter.exportHtml(project).catch(() => {
               window.alert('No se pudo exportar la presentación HTML.');
