@@ -73,17 +73,7 @@ export default function LayoutTextAndImage({
               </div>
             )}
 
-            {editable && (
-              <input
-                type="url"
-                value={slide.imageUrl ?? ''}
-                onChange={(event) =>
-                  onSlideChange?.({ imageUrl: event.target.value })
-                }
-                placeholder="URL de la imagen"
-                className="w-full border border-slate-200 focus:border-blue-400 rounded-lg px-3 py-2 text-sm text-slate-700 outline-none"
-              />
-            )}
+            {/* jj */}
           </div>
         </div>
       </div>

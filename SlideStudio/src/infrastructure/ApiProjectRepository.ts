@@ -11,41 +11,96 @@ export class ApiProjectRepository implements IProjectRepository {
   }
 
   async getAll(): Promise<Project[]> {
-    return this.request<Project[]>('/projects');
-  }
+  const response = await this.request<{
+    success: boolean;
+    data: Project[];
+  }>('/projects');
+
+  return response.data;
+}
 
   async getById(id: string): Promise<Project | undefined> {
-    try {
-      return await this.request<Project>(
-        `/projects/${encodeURIComponent(id)}`
-      );
-    } catch (error) {
-      if (error instanceof Error && error.message === 'NOT_FOUND') {
-        return undefined;
-      }
+  try {
+    const response = await this.request<{
+      success: boolean;
+      data: Project;
+    }>(`/projects/${encodeURIComponent(id)}`);
 
-      throw error;
+    return response.data;
+  } catch (error) {
+    if (error instanceof Error && error.message === 'NOT_FOUND') {
+      return undefined;
     }
-  }
 
-  async save(project: Project): Promise<void> {
-    await this.request<Project>(
-      `/projects/${encodeURIComponent(project.id)}`,
-      {
-        method: 'PUT',
-        body: JSON.stringify(project),
-      }
-    );
+    throw error;
   }
+}
+
+
+async save(project: Project): Promise<void> {
+  await this.request<{
+    success: boolean;
+    message: string;
+    data: Project;
+  }>(
+    `/projects/${encodeURIComponent(project.id)}`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(project),
+    }
+  );
+}
+
 
   async delete(id: string): Promise<void> {
-    await this.request<void>(
-      `/projects/${encodeURIComponent(id)}`,
-      {
-        method: 'DELETE',
-      }
-    );
+  await this.request<void>(
+    `/projects/${encodeURIComponent(id)}`,
+    {
+      method: 'DELETE',
+    }
+  );
+}
+
+async create(project: Project): Promise<Project> {
+  const response = await this.request<{
+    success: boolean;
+    message: string;
+    data: Project;
+  }>('/projects', {
+    method: 'POST',
+    body: JSON.stringify({
+      name: project.name,
+      description: project.description,
+    }),
+  });
+
+  const createdProject = response.data;
+
+  // Si el proyecto tiene diapositivas iniciales,
+  // las guardamos después de crear el proyecto.
+  if (project.slide.length > 0) {
+    const projectWithSlides: Project = {
+      ...createdProject,
+      slide: project.slide.map((slide) => ({
+        ...slide,
+        projectId: createdProject.id,
+      })),
+    };
+
+    const updatedResponse = await this.request<{
+      success: boolean;
+      data: Project;
+    }>(`/projects/${encodeURIComponent(createdProject.id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(projectWithSlides),
+    });
+
+    return updatedResponse.data;
   }
+
+  return createdProject;
+}
+
 
   private async request<T>(
     endpoint: string,

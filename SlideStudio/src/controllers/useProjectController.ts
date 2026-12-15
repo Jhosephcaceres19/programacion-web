@@ -73,7 +73,7 @@ export function useProjectController(
           updatedAt: now,
         };
 
-        await repository.save(project);
+        await repository.create(project);
 
         await refreshProjects();
       } catch (err: unknown) {

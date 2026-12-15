@@ -1,36 +1,37 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import type { Project } from '../src/models/Project';
-import type { Slide } from '../src/models/Slide';
+import type { Project } from "../src/models/Project";
+import type { Slide } from "../src/models/Slide";
 
-import { IndexedDbProjectRepository } from '../src/infrastructure/IndexDbProjectRepository';
-import { PresentationExporter } from './infrastructure/PresentationExporter';
-import { useProjectController } from '../src/controllers/useProjectController';
+import { PresentationExporter } from "./infrastructure/PresentationExporter";
+import { useProjectController } from "../src/controllers/useProjectController";
 
 // import EditorView from './containers/EditorView';
-import EditorView from './views/containers/EditorView';
-import PresentationView from './views/containers/PresentationView';
+import EditorView from "./views/containers/EditorView";
+import PresentationView from "./views/containers/PresentationView";
 
-import { ApiProjectRepository } from './infrastructure/ApiProjectRepository';
-
+import { ApiProjectRepository } from "./infrastructure/ApiProjectRepository";
 
 export default function App() {
-  const repository = useMemo(
-    () => new ApiProjectRepository(),
-    [],
-  );
+  const repository = useMemo(() => new ApiProjectRepository(), []);
   const exporter = useMemo(() => new PresentationExporter(), []);
 
-  const {
-    projects,
-    loading,
-    error,
-    refreshProjects,
-  } = useProjectController(repository);
+  const { projects: loadedProjects, loading, error, refreshProjects } =
+    useProjectController(repository);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingProject = useRef<Project | null>(null);
+  const saveRunning = useRef(false);
 
-  const [selectedProjectId, setSelectedProjectId] = useState<
-    string | null
-  >(null);
+  useEffect(() => setProjects(loadedProjects), [loadedProjects]);
+
+  useEffect(() => () => {
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+  }, []);
+
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
+    null,
+  );
 
   const [isPresentation, setIsPresentation] = useState(false);
 
@@ -39,7 +40,7 @@ export default function App() {
   );
 
   async function createProject() {
-    const name = window.prompt('Nombre del proyecto:');
+    const name = window.prompt("Nombre del proyecto:");
 
     if (!name?.trim()) return;
 
@@ -51,10 +52,10 @@ export default function App() {
       id: crypto.randomUUID(),
       projectId,
       title: name.trim(),
-      content: 'Subtítulo de la presentación',
-      type: 'title',
-      layout: 'text-only',
-      author: '',
+      content: "Subtítulo de la presentación",
+      type: "title",
+      layout: "text-only",
+      author: "",
       topic: name.trim(),
       date: now,
       order: 0,
@@ -65,7 +66,7 @@ export default function App() {
     const project: Project = {
       id: projectId,
       name: name.trim(),
-      description: '',
+      description: "",
       slide: [coverSlide],
       createdAt: now,
       updatedAt: now,
@@ -73,28 +74,53 @@ export default function App() {
 
     try {
       await repository.initialize();
-      await repository.save(project);
+      const createdProject = await repository.create(project);
+
       await refreshProjects();
 
-      setSelectedProjectId(projectId);
+      setSelectedProjectId(createdProject.id);
     } catch (err: unknown) {
-      console.error('No se pudo crear el proyecto:', err);
-      window.alert('No se pudo crear el proyecto.');
+      console.error("No se pudo crear el proyecto:", err);
+      window.alert("No se pudo crear el proyecto.");
     }
   }
 
-  const saveProject = useCallback(
-    async (updatedProject: Project) => {
-      try {
-        await repository.save(updatedProject);
-        await refreshProjects();
-      } catch (err: unknown) {
-        console.error('No se pudo guardar el proyecto:', err);
-        window.alert('No se pudieron guardar los cambios.');
-      }
-    },
-    [repository, refreshProjects],
-  );
+  const saveProject = useCallback((updatedProject: Project) => {
+    // Actualiza la vista en memoria para que el editor nunca espere a Neon.
+    setProjects((current) => current.map((project) =>
+      project.id === updatedProject.id ? updatedProject : project,
+    ));
+    pendingProject.current = updatedProject;
+
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      saveTimer.current = null;
+      if (saveRunning.current) return;
+
+      saveRunning.current = true;
+      void (async () => {
+        try {
+          while (pendingProject.current) {
+            const snapshot = pendingProject.current;
+            pendingProject.current = null;
+            await repository.save(snapshot);
+          }
+        } catch (err: unknown) {
+          console.error("No se pudo guardar el proyecto:", err);
+          window.alert("No se pudieron guardar los cambios. Revisa tu conexión e inténtalo de nuevo.");
+        } finally {
+          saveRunning.current = false;
+          // Persist any edits made while a previous request was in flight.
+          if (pendingProject.current && !saveTimer.current) {
+            saveTimer.current = setTimeout(() => {
+              saveTimer.current = null;
+              saveProject(pendingProject.current!);
+            }, 350);
+          }
+        }
+      })();
+    }, 350);
+  }, [repository]);
 
   const exitPresentation = useCallback(() => {
     setIsPresentation(false);
@@ -103,19 +129,14 @@ export default function App() {
   if (loading && projects.length === 0) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-100">
-        <p className="text-slate-600">
-          Cargando proyectos...
-        </p>
+        <p className="text-slate-600">Cargando proyectos...</p>
       </div>
     );
   }
 
   if (selectedProject && isPresentation) {
     return (
-      <PresentationView
-        project={selectedProject}
-        onExit={exitPresentation}
-      />
+      <PresentationView project={selectedProject} onExit={exitPresentation} />
     );
   }
 
@@ -133,11 +154,8 @@ export default function App() {
 
   return (
     <main className="min-h-screen bg-slate-100">
-
       <header className="bg-slate-950 text-white px-8 py-6">
-        <h1 className="text-3xl font-bold">
-          SlideStudio
-        </h1>
+        <h1 className="text-3xl font-bold">SlideStudio</h1>
 
         <p className="text-slate-300 mt-2">
           Crea, edita y presenta tus diapositivas.
@@ -145,13 +163,9 @@ export default function App() {
       </header>
 
       <section className="max-w-6xl mx-auto p-8">
-
         <div className="flex flex-wrap justify-between items-center gap-4 mb-8">
-
           <div>
-            <h2 className="text-2xl font-bold text-slate-800">
-              Mis proyectos
-            </h2>
+            <h2 className="text-2xl font-bold text-slate-800">Mis proyectos</h2>
 
             <p className="text-slate-500 mt-1">
               Tus presentaciones guardadas en la nube de neon
@@ -164,7 +178,6 @@ export default function App() {
           >
             + Nuevo proyecto
           </button>
-
         </div>
 
         {error && (
@@ -175,7 +188,6 @@ export default function App() {
 
         {projects.length === 0 ? (
           <div className="bg-white rounded-xl border border-slate-200 p-12 text-center">
-
             <h3 className="text-xl font-semibold text-slate-700">
               Todavía no tienes proyectos
             </h3>
@@ -190,23 +202,18 @@ export default function App() {
             >
               Crear mi primera presentación
             </button>
-
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-
             {projects.map((project) => (
               <article
                 key={project.id}
                 className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition"
               >
-
                 <div className="w-full h-32 rounded-lg bg-gradient-to-br from-blue-950 to-blue-600 flex items-center justify-center mb-5">
-
                   <span className="text-white text-2xl font-bold">
                     SlideStudio
                   </span>
-
                 </div>
 
                 <h3 className="font-bold text-lg text-slate-800">
@@ -223,15 +230,11 @@ export default function App() {
                 >
                   Abrir proyecto
                 </button>
-
               </article>
             ))}
-
           </div>
         )}
-
       </section>
-
     </main>
   );
 }
