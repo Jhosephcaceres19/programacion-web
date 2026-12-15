@@ -1,7 +1,6 @@
 ## INTEGRANTES
 
 # Jose Caceres Aramayo
-# Carlos Fabrizhio Chavarria Pereyra
 
 
 1. Primer Promp:
