@@ -11,9 +11,12 @@ import { useProjectController } from '../src/controllers/useProjectController';
 import EditorView from './views/containers/EditorView';
 import PresentationView from './views/containers/PresentationView';
 
+import { ApiProjectRepository } from './infrastructure/ApiProjectRepository';
+
+
 export default function App() {
   const repository = useMemo(
-    () => new IndexedDbProjectRepository(),
+    () => new ApiProjectRepository(),
     [],
   );
   const exporter = useMemo(() => new PresentationExporter(), []);
@@ -151,7 +154,7 @@ export default function App() {
             </h2>
 
             <p className="text-slate-500 mt-1">
-              Tus presentaciones guardadas localmente.
+              Tus presentaciones guardadas en la nube de neon
             </p>
           </div>
 
