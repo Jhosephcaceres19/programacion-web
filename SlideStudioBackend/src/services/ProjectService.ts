@@ -16,12 +16,12 @@ const repository = new ProjectRepository();
 
 export class ProjectService {
 
-  async getAll(): Promise<Project[]> {
-    return repository.getAll();
+  async getAll(userId: string): Promise<Project[]> {
+    return repository.getAll(userId);
   }
 
-  async getById(id: string): Promise<Project> {
-    const project = await repository.getById(id);
+  async getById(id: string, userId: string): Promise<Project> {
+    const project = await repository.getById(id, userId);
 
     if (!project) {
       throw new NotFoundError(
@@ -32,7 +32,7 @@ export class ProjectService {
     return project;
   }
 
-  async create(data: unknown): Promise<Project> {
+  async create(data: unknown, userId: string): Promise<Project> {
     const input = projectCreateSchema.parse(data);
 
     const now = new Date().toISOString();
@@ -46,12 +46,12 @@ export class ProjectService {
       updatedAt: now,
     };
 
-    await repository.save(project);
+    await repository.save(project, userId);
 
     return project;
   }
 
-  async save(data: unknown): Promise<Project> {
+  async save(data: unknown, userId: string): Promise<Project> {
     const project = projectSchema.parse(data);
 
     for (const slide of project.slide) {
@@ -62,7 +62,7 @@ export class ProjectService {
       }
     }
 
-    const existing = await repository.getById(project.id);
+    const existing = await repository.getById(project.id, userId);
 
     if (!existing) {
       throw new NotFoundError(
@@ -75,13 +75,13 @@ export class ProjectService {
       updatedAt: new Date().toISOString(),
     };
 
-    await repository.save(updatedProject);
+    await repository.save(updatedProject, userId);
 
     return updatedProject;
   }
 
-  async delete(id: string): Promise<void> {
-    const deleted = await repository.delete(id);
+  async delete(id: string, userId: string): Promise<void> {
+    const deleted = await repository.delete(id, userId);
 
     if (!deleted) {
       throw new NotFoundError(

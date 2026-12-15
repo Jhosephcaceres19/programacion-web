@@ -12,10 +12,10 @@ const service = new ProjectService();
 const uuidSchema = z.string().uuid();
 
 export const getAllProjects: RequestHandler = async (
-  _req,
+  req,
   res,
 ) => {
-  const projects = await service.getAll();
+  const projects = await service.getAll(req.userId);
 
   res.status(200).json({
     success: true,
@@ -29,7 +29,7 @@ export const getProjectById: RequestHandler = async (
 ) => {
   const id = uuidSchema.parse(req.params.id);
 
-  const project = await service.getById(id);
+  const project = await service.getById(id, req.userId);
 
   res.status(200).json({
     success: true,
@@ -41,7 +41,7 @@ export const createProject: RequestHandler = async (
   req,
   res,
 ) => {
-  const project = await service.create(req.body);
+  const project = await service.create(req.body, req.userId);
 
   res.status(201).json({
     success: true,
@@ -62,7 +62,7 @@ export const saveProject: RequestHandler = async (
     );
   }
 
-  const project = await service.save(req.body);
+  const project = await service.save(req.body, req.userId);
 
   res.status(200).json({
     success: true,
@@ -77,7 +77,7 @@ export const deleteProject: RequestHandler = async (
 ) => {
   const id = uuidSchema.parse(req.params.id);
 
-  await service.delete(id);
+  await service.delete(id, req.userId);
 
   res.status(200).json({
     success: true,

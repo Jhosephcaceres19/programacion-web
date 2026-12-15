@@ -96,7 +96,7 @@ export class SlideRepository {
     return mapSlide(row);
   }
 
-  async update(id: string, data: UpdateSlideData): Promise<Slide | undefined> {
+  async update(id: string, data: UpdateSlideData, userId: string): Promise<Slide | undefined> {
     const result = await pool.query<SlideRow>(
       `
         UPDATE slides
@@ -111,7 +111,10 @@ export class SlideRepository {
           slide_date = $9,
           slide_order = $10,
           updated_at = NOW()
-        WHERE id = $1
+        WHERE id = $1 AND EXISTS (
+          SELECT 1 FROM projects
+          WHERE projects.id = slides.project_id AND projects.user_id = $11
+        )
         RETURNING *
       `,
       [
@@ -125,6 +128,7 @@ export class SlideRepository {
         data.topic ?? null,
         data.date ?? null,
         data.order,
+        userId,
       ],
     );
 
@@ -133,13 +137,16 @@ export class SlideRepository {
     return row ? mapSlide(row) : undefined;
   }
 
-  async delete(id: string): Promise<boolean> {
+  async delete(id: string, userId: string): Promise<boolean> {
     const result = await pool.query(
       `
         DELETE FROM slides
-        WHERE id = $1
+        WHERE id = $1 AND EXISTS (
+          SELECT 1 FROM projects
+          WHERE projects.id = slides.project_id AND projects.user_id = $2
+        )
       `,
-      [id],
+      [id, userId],
     );
 
     return (result.rowCount ?? 0) > 0;

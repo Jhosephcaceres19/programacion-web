@@ -20,6 +20,7 @@ export const createSlide: RequestHandler = async (
   const slide = await service.create(
     projectId,
     req.body,
+    req.userId,
   );
 
   res.status(201).json({
@@ -38,6 +39,7 @@ export const updateSlide: RequestHandler = async (
   const slide = await service.update(
     id,
     req.body,
+    req.userId,
   );
 
   res.status(200).json({
@@ -53,7 +55,7 @@ export const deleteSlide: RequestHandler = async (
 ) => {
   const id = uuidSchema.parse(req.params.id);
 
-  await service.delete(id);
+  await service.delete(id, req.userId);
 
   res.status(200).json({
     success: true,

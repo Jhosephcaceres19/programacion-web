@@ -23,11 +23,13 @@ export class SlideService {
   async create(
     projectId: string,
     data: unknown,
+    userId: string,
   ): Promise<Slide> {
     const input = slideCreateSchema.parse(data);
 
     const project = await projectRepository.getById(
       projectId,
+      userId,
     );
 
     if (!project) {
@@ -52,12 +54,14 @@ export class SlideService {
   async update(
     id: string,
     data: unknown,
+    userId: string,
   ): Promise<Slide> {
     const input = slideUpdateSchema.parse(data);
 
     const slide = await slideRepository.update(
       id,
       input,
+      userId,
     );
 
     if (!slide) {
@@ -69,8 +73,8 @@ export class SlideService {
     return slide;
   }
 
-  async delete(id: string): Promise<void> {
-    const deleted = await slideRepository.delete(id);
+  async delete(id: string, userId: string): Promise<void> {
+    const deleted = await slideRepository.delete(id, userId);
 
     if (!deleted) {
       throw new NotFoundError(

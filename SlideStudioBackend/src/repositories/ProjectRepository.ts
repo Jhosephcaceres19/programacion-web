@@ -85,7 +85,7 @@ async function getSlides(
 
 export class ProjectRepository {
 
-  async getAll(): Promise<Project[]> {
+  async getAll(userId: string): Promise<Project[]> {
     const client = await pool.connect();
 
     try {
@@ -93,8 +93,10 @@ export class ProjectRepository {
         `
           SELECT *
           FROM projects
+          WHERE user_id = $1
           ORDER BY updated_at DESC
         `,
+        [userId],
       );
 
       if (projectsResult.rows.length === 0) {
@@ -140,7 +142,7 @@ export class ProjectRepository {
     }
   }
 
-  async getById(id: string): Promise<Project | undefined> {
+  async getById(id: string, userId: string): Promise<Project | undefined> {
     const client = await pool.connect();
 
     try {
@@ -148,9 +150,9 @@ export class ProjectRepository {
         `
           SELECT *
           FROM projects
-          WHERE id = $1
+          WHERE id = $1 AND user_id = $2
         `,
-        [id],
+        [id, userId],
       );
 
       const row = result.rows[0];
@@ -168,7 +170,7 @@ export class ProjectRepository {
     }
   }
 
-  async save(project: Project): Promise<void> {
+  async save(project: Project, userId: string): Promise<void> {
     const client = await pool.connect();
 
     try {
@@ -180,21 +182,24 @@ export class ProjectRepository {
             id,
             name,
             description,
+            user_id,
             created_at,
             updated_at
           )
-          VALUES ($1, $2, $3, $4, $5)
+          VALUES ($1, $2, $3, $4, $5, $6)
 
           ON CONFLICT (id)
           DO UPDATE SET
             name = EXCLUDED.name,
             description = EXCLUDED.description,
+            user_id = EXCLUDED.user_id,
             updated_at = EXCLUDED.updated_at
         `,
         [
           project.id,
           project.name,
           project.description ?? null,
+          userId,
           project.createdAt,
           project.updatedAt,
         ],
@@ -255,13 +260,13 @@ export class ProjectRepository {
     }
   }
 
-  async delete(id: string): Promise<boolean> {
+  async delete(id: string, userId: string): Promise<boolean> {
     const result = await pool.query(
       `
         DELETE FROM projects
-        WHERE id = $1
+        WHERE id = $1 AND user_id = $2
       `,
-      [id],
+      [id, userId],
     );
 
     return (result.rowCount ?? 0) > 0;

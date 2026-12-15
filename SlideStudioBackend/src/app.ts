@@ -5,6 +5,8 @@ import helmet from 'helmet';
 
 import projectRoutes from './routes/projectRoutes';
 import slideRoutes from './routes/slideRoutes';
+import authRoutes from './routes/authRoutes';
+import { requireAuth } from './middlewares/auth';
 
 import {
   errorHandler,
@@ -40,9 +42,9 @@ app.get('/api/health', (_req, res) => {
 });
 
 // Rutas de la aplicación
-app.use('/api/projects', projectRoutes);
-
-app.use('/api', slideRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/projects', requireAuth, projectRoutes);
+app.use('/api', requireAuth, slideRoutes);
 
 // Rutas inexistentes
 app.use(notFoundHandler);
