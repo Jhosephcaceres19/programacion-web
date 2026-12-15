@@ -1,0 +1,81 @@
+
+import { randomUUID } from 'node:crypto';
+
+import { SlideRepository } from '../repositories/SlideRepository';
+import { ProjectRepository } from '../repositories/ProjectRepository';
+
+import type { Slide } from '../models/Slide';
+
+import {
+  slideCreateSchema,
+  slideUpdateSchema,
+} from '../models/schema';
+
+import {
+  NotFoundError,
+} from '../middlewares/AppError';
+
+const slideRepository = new SlideRepository();
+const projectRepository = new ProjectRepository();
+
+export class SlideService {
+
+  async create(
+    projectId: string,
+    data: unknown,
+  ): Promise<Slide> {
+    const input = slideCreateSchema.parse(data);
+
+    const project = await projectRepository.getById(
+      projectId,
+    );
+
+    if (!project) {
+      throw new NotFoundError(
+        'No se encontró el proyecto.',
+      );
+    }
+
+    const now = new Date().toISOString();
+
+    const slide: Slide = {
+      id: randomUUID(),
+      projectId,
+      ...input,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    return slideRepository.create(slide);
+  }
+
+  async update(
+    id: string,
+    data: unknown,
+  ): Promise<Slide> {
+    const input = slideUpdateSchema.parse(data);
+
+    const slide = await slideRepository.update(
+      id,
+      input,
+    );
+
+    if (!slide) {
+      throw new NotFoundError(
+        'No se encontró la diapositiva.',
+      );
+    }
+
+    return slide;
+  }
+
+  async delete(id: string): Promise<void> {
+    const deleted = await slideRepository.delete(id);
+
+    if (!deleted) {
+      throw new NotFoundError(
+        'No se encontró la diapositiva.',
+      );
+    }
+  }
+}
