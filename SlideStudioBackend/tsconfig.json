@@ -12,7 +12,7 @@
     "forceConsistentCasingInFileNames": true,
 
     "noEmit": true,
-    "types": ["node"],
+    //"types": ["node"],
     "verbatimModuleSyntax": true,
 
     "noFallthroughCasesInSwitch": true,
