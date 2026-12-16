@@ -6,7 +6,7 @@ import type {
 
 import { ZodError } from 'zod';
 
-import { AppError } from './AppError';
+import { AppError } from './AppError.js';
 
 export const notFoundHandler: RequestHandler = (
   req,

@@ -1,10 +1,10 @@
 
 import type { PoolClient, QueryResultRow } from 'pg';
 
-import { pool } from '../config/database';
+import { pool } from '../config/database.js';
 
-import type { Project } from '../models/Project';
-import type { Slide } from '../models/Slide';
+import type { Project } from '../models/Project.js';
+import type { Slide } from '../models/Slide.js';
 
 interface ProjectRow extends QueryResultRow {
   id: string;

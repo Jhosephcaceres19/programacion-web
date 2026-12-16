@@ -1,6 +1,6 @@
-import { pool } from "../config/database";
+import { pool } from "../config/database.js";
 
-import type { Slide } from "../models/Slide";
+import type { Slide } from "../models/Slide.js";
 
 interface SlideRow {
   id: string;

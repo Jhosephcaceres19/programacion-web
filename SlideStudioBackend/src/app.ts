@@ -3,15 +3,15 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 
-import projectRoutes from './routes/projectRoutes';
-import slideRoutes from './routes/slideRoutes';
-import authRoutes from './routes/authRoutes';
-import { requireAuth } from './middlewares/auth';
+import projectRoutes from './routes/projectRoutes.js';
+import slideRoutes from './routes/slideRoutes.js';
+import authRoutes from './routes/authRoutes.js';
+import { requireAuth } from './middlewares/auth.js';
 
 import {
   errorHandler,
   notFoundHandler,
-} from './middlewares/errorHandler';
+} from './middlewares/errorHandler.js';
 
 const app = express();
 

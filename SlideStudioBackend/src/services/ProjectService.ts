@@ -1,16 +1,16 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { ProjectRepository } from '../repositories/ProjectRepository';
+import { ProjectRepository } from '../repositories/ProjectRepository.js';
 
-import type { Project } from '../models/Project';
+import type { Project } from '../models/Project.js';
 
 import {
   projectCreateSchema,
   projectSchema,
-} from '../models/schema';
+} from '../models/schema.js';
 
-import { NotFoundError } from '../middlewares/AppError';
+import { NotFoundError } from '../middlewares/AppError.js';
 
 const repository = new ProjectRepository();
 

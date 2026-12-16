@@ -2,9 +2,9 @@ import { randomBytes, randomUUID, scrypt as scryptCallback, timingSafeEqual } fr
 import { promisify } from 'node:util';
 import type { RequestHandler } from 'express';
 import { z } from 'zod';
-import { pool } from '../config/database';
-import { authenticatedUserId, createAccessToken, requireAuth } from '../middlewares/auth';
-import { UnauthorizedError } from '../middlewares/AppError';
+import { pool } from '../config/database.js';
+import { authenticatedUserId, createAccessToken, requireAuth } from '../middlewares/auth.js';
+import { UnauthorizedError } from '../middlewares/AppError.js';
 
 const scrypt = promisify(scryptCallback);
 const credentialsSchema = z.object({

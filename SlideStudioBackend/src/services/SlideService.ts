@@ -1,19 +1,19 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { SlideRepository } from '../repositories/SlideRepository';
-import { ProjectRepository } from '../repositories/ProjectRepository';
+import { SlideRepository } from '../repositories/SlideRepository.js';
+import { ProjectRepository } from '../repositories/ProjectRepository.js';
 
-import type { Slide } from '../models/Slide';
+import type { Slide } from '../models/Slide.js';
 
 import {
   slideCreateSchema,
   slideUpdateSchema,
-} from '../models/schema';
+} from '../models/schema.js';
 
 import {
   NotFoundError,
-} from '../middlewares/AppError';
+} from '../middlewares/AppError.js';
 
 const slideRepository = new SlideRepository();
 const projectRepository = new ProjectRepository();

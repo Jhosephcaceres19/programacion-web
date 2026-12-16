@@ -5,7 +5,7 @@ import {
   createSlide,
   updateSlide,
   deleteSlide,
-} from '../controllers/SlideController';
+} from '../controllers/SlideController.js';
 
 const router = Router();
 

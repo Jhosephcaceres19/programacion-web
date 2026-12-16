@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authStatus, currentUser, login, registerUser } from '../controllers/AuthController';
+import { authStatus, currentUser, login, registerUser } from '../controllers/AuthController.js';
 
 const router = Router();
 

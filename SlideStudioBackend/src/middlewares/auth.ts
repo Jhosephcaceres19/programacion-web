@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { Request, RequestHandler } from 'express';
-import { UnauthorizedError } from './AppError';
+import { UnauthorizedError } from './AppError.js';
 
 const tokenLifetimeSeconds = 60 * 60 * 24 * 7;
 

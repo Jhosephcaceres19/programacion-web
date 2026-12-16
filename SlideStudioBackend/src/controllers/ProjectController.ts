@@ -3,10 +3,10 @@ import type { RequestHandler } from 'express';
 
 import { z } from 'zod';
 
-import { ProjectService } from '../services/ProjectService';
+import { ProjectService } from '../services/ProjectService.js';
 
-import { BadRequestError } from '../middlewares/AppError';
-import { authenticatedUserId } from '../middlewares/auth';
+import { BadRequestError } from '../middlewares/AppError.js';
+import { authenticatedUserId } from '../middlewares/auth.js';
 
 const service = new ProjectService();
 

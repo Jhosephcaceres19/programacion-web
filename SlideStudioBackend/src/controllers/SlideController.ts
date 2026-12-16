@@ -3,8 +3,8 @@ import type { RequestHandler } from 'express';
 
 import { z } from 'zod';
 
-import { SlideService } from '../services/SlideService';
-import { authenticatedUserId } from '../middlewares/auth';
+import { SlideService } from '../services/SlideService.js';
+import { authenticatedUserId } from '../middlewares/auth.js';
 
 const service = new SlideService();
 

@@ -7,7 +7,7 @@ import {
   createProject,
   saveProject,
   deleteProject,
-} from '../controllers/ProjectController';
+} from '../controllers/ProjectController.js';
 
 const router = Router();
 
