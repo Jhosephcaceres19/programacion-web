@@ -4,6 +4,10 @@ import { UnauthorizedError } from './AppError';
 
 const tokenLifetimeSeconds = 60 * 60 * 24 * 7;
 
+interface RequestWithUserId extends Request {
+  userId: string;
+}
+
 function secret(): string {
   const value = process.env.AUTH_SECRET;
   if (!value || value.length < 32) {
@@ -47,7 +51,7 @@ export function readAccessToken(token: string): string | null {
 }
 
 export function authenticatedUserId(req: Request): string {
-  const userId = req.userId;
+  const userId = (req as RequestWithUserId).userId;
   if (typeof userId !== 'string' || userId.length === 0) {
     throw new UnauthorizedError('Inicia sesión para continuar.');
   }
@@ -62,7 +66,7 @@ export const requireAuth: RequestHandler = (req, _res, next) => {
       : '';
     const userId = readAccessToken(token);
     if (!userId) throw new UnauthorizedError('Inicia sesión para continuar.');
-    req.userId = userId;
+    (req as RequestWithUserId).userId = userId;
     next();
   } catch (error) {
     next(error);

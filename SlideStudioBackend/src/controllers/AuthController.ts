@@ -3,7 +3,7 @@ import { promisify } from 'node:util';
 import type { RequestHandler } from 'express';
 import { z } from 'zod';
 import { pool } from '../config/database';
-import { createAccessToken, requireAuth } from '../middlewares/auth';
+import { authenticatedUserId, createAccessToken, requireAuth } from '../middlewares/auth';
 import { UnauthorizedError } from '../middlewares/AppError';
 
 const scrypt = promisify(scryptCallback);
@@ -89,7 +89,7 @@ export const login: RequestHandler = async (req, res) => {
 export const currentUser: RequestHandler[] = [requireAuth, async (req, res) => {
   const result = await pool.query<{ id: string; email: string }>(
     'SELECT id, email FROM users WHERE id = $1',
-    [req.userId],
+    [authenticatedUserId(req)],
   );
   const user = result.rows[0];
   if (!user) throw new UnauthorizedError('La sesión ya no es válida.');
