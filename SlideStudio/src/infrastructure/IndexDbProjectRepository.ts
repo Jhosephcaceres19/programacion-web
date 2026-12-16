@@ -105,6 +105,11 @@ constructor(databaseName = 'SlideStudioDB') {
     });
   }
 
+  async create(project: Project): Promise<Project> {
+    await this.save(project);
+    return project;
+  }
+
   async getAll(): Promise<Project[]> {
     const database = await this.getDatabase();
 

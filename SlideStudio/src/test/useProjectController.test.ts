@@ -19,6 +19,7 @@ describe('useProjectController', () => {
   beforeEach(() => {
     repository = {
       initialize: jest.fn().mockResolvedValue(undefined),
+      create: jest.fn().mockResolvedValue(project),
       save: jest.fn().mockResolvedValue(undefined),
       getAll: jest.fn().mockResolvedValue([project]),
       getById: jest.fn().mockResolvedValue(project),
