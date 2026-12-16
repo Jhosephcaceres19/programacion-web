@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import type { RequestHandler } from 'express';
+import type { Request, RequestHandler } from 'express';
 import { UnauthorizedError } from './AppError';
 
 const tokenLifetimeSeconds = 60 * 60 * 24 * 7;
@@ -44,6 +44,14 @@ export function readAccessToken(token: string): string | null {
   } catch {
     return null;
   }
+}
+
+export function authenticatedUserId(req: Request): string {
+  const userId = req.userId;
+  if (typeof userId !== 'string' || userId.length === 0) {
+    throw new UnauthorizedError('Inicia sesión para continuar.');
+  }
+  return userId;
 }
 
 export const requireAuth: RequestHandler = (req, _res, next) => {

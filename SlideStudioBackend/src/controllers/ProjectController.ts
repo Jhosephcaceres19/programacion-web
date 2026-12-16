@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { ProjectService } from '../services/ProjectService';
 
 import { BadRequestError } from '../middlewares/AppError';
+import { authenticatedUserId } from '../middlewares/auth';
 
 const service = new ProjectService();
 
@@ -15,7 +16,7 @@ export const getAllProjects: RequestHandler = async (
   req,
   res,
 ) => {
-  const projects = await service.getAll(req.userId);
+  const projects = await service.getAll(authenticatedUserId(req));
 
   res.status(200).json({
     success: true,
@@ -29,7 +30,7 @@ export const getProjectById: RequestHandler = async (
 ) => {
   const id = uuidSchema.parse(req.params.id);
 
-  const project = await service.getById(id, req.userId);
+  const project = await service.getById(id, authenticatedUserId(req));
 
   res.status(200).json({
     success: true,
@@ -41,7 +42,7 @@ export const createProject: RequestHandler = async (
   req,
   res,
 ) => {
-  const project = await service.create(req.body, req.userId);
+  const project = await service.create(req.body, authenticatedUserId(req));
 
   res.status(201).json({
     success: true,
@@ -62,7 +63,7 @@ export const saveProject: RequestHandler = async (
     );
   }
 
-  const project = await service.save(req.body, req.userId);
+  const project = await service.save(req.body, authenticatedUserId(req));
 
   res.status(200).json({
     success: true,
@@ -77,7 +78,7 @@ export const deleteProject: RequestHandler = async (
 ) => {
   const id = uuidSchema.parse(req.params.id);
 
-  await service.delete(id, req.userId);
+  await service.delete(id, authenticatedUserId(req));
 
   res.status(200).json({
     success: true,

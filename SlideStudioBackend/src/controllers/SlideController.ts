@@ -4,6 +4,7 @@ import type { RequestHandler } from 'express';
 import { z } from 'zod';
 
 import { SlideService } from '../services/SlideService';
+import { authenticatedUserId } from '../middlewares/auth';
 
 const service = new SlideService();
 
@@ -20,7 +21,7 @@ export const createSlide: RequestHandler = async (
   const slide = await service.create(
     projectId,
     req.body,
-    req.userId,
+    authenticatedUserId(req),
   );
 
   res.status(201).json({
@@ -39,7 +40,7 @@ export const updateSlide: RequestHandler = async (
   const slide = await service.update(
     id,
     req.body,
-    req.userId,
+    authenticatedUserId(req),
   );
 
   res.status(200).json({
@@ -55,7 +56,7 @@ export const deleteSlide: RequestHandler = async (
 ) => {
   const id = uuidSchema.parse(req.params.id);
 
-  await service.delete(id, req.userId);
+  await service.delete(id, authenticatedUserId(req));
 
   res.status(200).json({
     success: true,
