@@ -3,13 +3,15 @@
 # Jose Caceres Aramayo
 
 
-1. Primer Promp:
-crea una pagina web con estructura basica de HEADER y FOOTHER con su indice que sea completa y que esta basada en videojuego valorant y que este completo el codigo.
+1.El proyecto esta deployado en vercel tanto frontend como backend y la base de datos en neon
 
-2. Con la base del primer codigo crea el css con el que adaptaremos la pagina web para mobile firste y que sea adaptable para cualquier dispositivo.
+2. Frontend: https://programacion-web-h6d6-iota.vercel.app/
 
-3. basandote en el codigo anterior as que el css sea mas resposivo para todos los dispositivos posibles mejorando el css.
+3. Backend: https://programacion-web-green.vercel.app/
 
-## exposicion de apache
+4. neon: base de datos
 
-[APACHE](https://canva.link/5j83cmb91o2p7o5)
+# Levantar el proyecto deployado
+
+solo se deberia de ingresar a este link:
+https://programacion-web-h6d6-iota.vercel.app/
